@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: #0f3d3e;
+  --color-accent: #d97706;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-canvas: #f8fafc;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+@layer base {
+body { @apply bg-canvas text-muted antialiased; }
+h1, h2, h3 { @apply text-ink font-bold tracking-tight; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@layer components {
+.wrap { @apply mx-auto w-full max-w-6xl px-5; }
+.btn { @apply inline-block rounded-lg px-5 py-3 text-sm font-semibold; }
+.prose-id p, .prose-id ul, .prose-id blockquote { @apply mb-5 leading-8; }
+.prose-id h2 { @apply mt-9 mb-3 text-2xl; }
+.prose-id ul { @apply list-disc pl-6; }
+.prose-id blockquote { @apply border-l-4 border-accent pl-5 text-ink; }
+}
