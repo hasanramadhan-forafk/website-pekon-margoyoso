@@ -77,18 +77,17 @@ Tambahkan satu baris di array `seeds` pada `lib/news.ts`:
 
 Nilai seperti `000 ha`, `0.000 jiwa`, `(contoh)`, `email@contoh.desa.id`, dan `08xx-xxxx-xxxx` adalah placeholder. Ganti dengan data asli Pekon Margoyoso sebelum situs dipublikasikan.
 
-## Deploy gratis ke Cloudflare Workers
+## Deploy gratis ke Cloudflare Pages
 
-Situs ini adalah static export (`output: "export"` di `next.config.ts`) dan sudah punya `wrangler.jsonc` yang menyajikan folder `out/` sebagai static assets Worker.
+Situs ini adalah static export (`output: "export"` di `next.config.ts`) dan sudah punya `wrangler.jsonc` untuk Cloudflare Pages dengan output `out/`. URL produksi: https://margoyoso.pages.dev
 
-1. Push kode ke repo GitHub.
-2. Buka dashboard Cloudflare → **Workers & Pages** → **Create application** → **Connect to Git**, lalu pilih repo.
-3. Isi pengaturan:
-   - Project name: `margoyoso` (samakan dengan `"name"` di `wrangler.jsonc`)
-   - Build command: `npm run build`
-   - Deploy command: `npx wrangler deploy`
-   - Preview builds: matikan
-4. Jika diminta API token, klik **Create new token** (beri nama bebas, misal `workers-build`), lalu **Deploy**.
-5. Setelah deploy selesai, situs tersedia di `https://margoyoso.<subdomain-akun>.workers.dev`. Buka URL itu, lalu di **Settings → Variables and Secrets** tambah `NEXT_PUBLIC_SITE_URL` berisi URL tersebut, dan redeploy agar link bagikan WhatsApp benar.
+Untuk deploy manual setelah mengubah isi:
 
-Setiap push ke `main` akan otomatis di-build ulang. Karena situs statis, perubahan isi baru tampil setelah rebuild.
+```bash
+npm run build
+npx wrangler pages deploy out --project-name=margoyoso --branch main
+```
+
+Login pertama kali: `npx wrangler login`.
+
+Karena situs statis, perubahan isi baru tampil setelah build dan deploy ulang. Auto-deploy dari GitHub bisa ditambahkan lewat GitHub Actions dengan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`.
