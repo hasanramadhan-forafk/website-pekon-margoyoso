@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText } from "@portabletext/react";
@@ -7,14 +8,48 @@ import { siteUrl } from "@/lib/site";
 
 export const generateStaticParams = async () => (await getArticles()).map((a) => ({ slug: a.slug.current }));
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const article = await getArticle((await params).slug);
+  if (!article) return {};
+  const url = `${siteUrl}/berita/${article.slug.current}`;
+  const image = article.mainImage.asset.url;
+  return {
+    title: article.title,
+    description: article.excerpt,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      title: article.title,
+      description: article.excerpt,
+      url,
+      publishedTime: article.publishedAt,
+      authors: [article.author.name],
+      images: image ? [{ url: image, alt: article.mainImage.alt }] : undefined,
+    },
+  };
+}
+
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const article = await getArticle((await params).slug);
   if (!article) notFound();
   const others = (await getArticles()).filter((a) => a._id !== article._id).slice(0, 3);
-  const share = `https://wa.me/?text=${encodeURIComponent(`${article.title} ${siteUrl}/berita/${article.slug.current}`)}`;
+  const url = `${siteUrl}/berita/${article.slug.current}`;
+  const share = `https://wa.me/?text=${encodeURIComponent(`${article.title} ${url}`)}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: article.excerpt,
+    datePublished: article.publishedAt,
+    author: [{ "@type": "Person", name: article.author.name }],
+    publisher: { "@type": "GovernmentOrganization", name: "Pemerintah Pekon Margoyoso" },
+    image: article.mainImage.asset.url ? [article.mainImage.asset.url] : undefined,
+    mainEntityOfPage: url,
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <article className="mx-auto max-w-3xl px-5 py-12">
         <nav aria-label="Breadcrumb" className="text-sm">
           <Link href="/">Beranda</Link> / <Link href="/berita">Berita</Link> / <span aria-current="page">{article.title}</span>

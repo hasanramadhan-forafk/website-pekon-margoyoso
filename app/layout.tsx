@@ -1,12 +1,56 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { address, contact, nav } from "@/lib/site";
+import { address, contact, nav, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 
-export const metadata: Metadata = { title: "Pekon Margoyoso", description: `Profil resmi Pekon Margoyoso, ${address}` };
+const description = `Profil resmi Pekon Margoyoso, ${address}. Informasi pemerintahan, potensi, wisata Mata Air Sumber Agung, dan berita kegiatan warga.`;
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: "Pekon Margoyoso", template: "%s | Pekon Margoyoso" },
+  description,
+  keywords: [
+    "Pekon Margoyoso",
+    "Desa Margoyoso",
+    "Pekon Margoyoso Sumberejo",
+    "Kecamatan Sumberejo Tanggamus",
+    "Mata Air Sumber Agung",
+    "wisata Tanggamus",
+    "profil pekon",
+    "berita Pekon Margoyoso",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: siteUrl,
+    siteName: "Pekon Margoyoso",
+    title: "Pekon Margoyoso",
+    description,
+  },
+  twitter: {
+    card: "summary",
+    title: "Pekon Margoyoso",
+    description,
+  },
+  robots: { index: true, follow: true },
+};
+
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "GovernmentOrganization",
+  name: "Pemerintah Pekon Margoyoso",
+  url: siteUrl,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: address,
+    addressCountry: "ID",
+  },
+  email: contact.email,
+  telephone: contact.phone,
+};
 
 const links = nav.map(([label, href]) => <Link key={href} href={href} className="hover:underline">{label}</Link>);
 
@@ -14,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" className={jakarta.variable}>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
           <div className="wrap flex flex-wrap items-center justify-between gap-3 py-3">
             <Link href="/" className="flex items-center gap-2 font-bold text-ink">

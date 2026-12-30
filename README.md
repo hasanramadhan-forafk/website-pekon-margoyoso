@@ -87,6 +87,13 @@ Buka http://localhost:3333, login dengan akun Sanity, buat **Penulis** lalu **Be
 
 Untuk menaruh Studio online: di folder `studio/` jalankan `npm run deploy`, pilih hostname (gratis di `<hostname>.sanity.studio`).
 
+### Orang lain menulis berita
+
+1. Minta orang tersebut punya akun Sanity sendiri (gratis), jangan bagikan akun Anda.
+2. Di https://sanity.io/manage → pilih project → **Members** → **Invite member**, masukkan emailnya, pilih role **Editor** (bisa membuat, mengedit, dan publish berita).
+3. Agar bisa menulis dari mana saja, deploy Studio online dari folder `studio/`: `npm run deploy`, lalu pilih hostname (misal `pekon-margoyoso` → `https://pekon-margoyoso.sanity.studio`). Bagikan URL itu ke penulis.
+4. Penulis login dengan akun Sanity masing-masing di URL Studio, buat **Berita**, lalu **Publish**.
+
 ### Mengganti gambar
 
 | Gambar | Cara |
@@ -94,6 +101,19 @@ Untuk menaruh Studio online: di folder `studio/` jalankan `npm run deploy`, pili
 | Foto hero beranda | Taruh file `hero.jpg` di `public/` |
 | Gambar berita | Dari field `mainImage` di Sanity; jika kosong tampil placeholder |
 | Foto wisata | Masih placeholder abu-abu di `components/ui.tsx` |
+
+## SEO dan Google Search Console
+
+Metadata SEO sudah terpasang: title, description, keywords, canonical, Open Graph, JSON-LD (`GovernmentOrganization` dan `NewsArticle`), `robots.txt`, dan `sitemap.xml` yang memuat semua halaman dan berita.
+
+Setelah deploy, daftarkan situs ke Google agar muncul di pencarian:
+
+1. Buka https://search.google.com/search-console → **Add property** → pilih **URL prefix** → isi `https://margoyoso.pages.dev/`.
+2. Verifikasi dengan mengunduh file HTML verifikasi Google, taruh di folder `public/`, lalu push ke GitHub (atau pakai meta tag verifikasi di `app/layout.tsx`).
+3. Di Search Console → **Sitemaps** → kirim `sitemap.xml`.
+4. Pakai **URL Inspection** → **Request Indexing** untuk halaman utama dan halaman berita.
+
+Indeks Google butuh beberapa hari sampai minggu dan posisi ranking tidak dijamin.
 
 ## Data contoh
 

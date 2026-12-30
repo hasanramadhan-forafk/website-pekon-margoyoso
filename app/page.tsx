@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Profile } from "@/components/profile";
 import { NewsGrid, Spotlight } from "@/components/ui";
 import { getArticles } from "@/lib/news";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const latest = (await getArticles()).slice(0, 3);

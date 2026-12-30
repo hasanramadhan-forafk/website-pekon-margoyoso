@@ -1,7 +1,7 @@
 export const nav = [["Beranda", "/"], ["Profil", "/profil"], ["Wisata", "/wisata"], ["Berita", "/berita"]];
 export const address = "Kecamatan Sumberejo, Kabupaten Tanggamus, Lampung";
 export const contact = { email: "email@contoh.desa.id", phone: "08xx-xxxx-xxxx" };
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 export const mapUrl = "https://www.google.com/maps/search/?api=1&query=Mata+Air+Sumber+Agung+Margoyoso+Sumberejo+Tanggamus";
 
 export const stats = [
