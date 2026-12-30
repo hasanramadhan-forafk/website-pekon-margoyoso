@@ -77,18 +77,18 @@ Tambahkan satu baris di array `seeds` pada `lib/news.ts`:
 
 Nilai seperti `000 ha`, `0.000 jiwa`, `(contoh)`, `email@contoh.desa.id`, dan `08xx-xxxx-xxxx` adalah placeholder. Ganti dengan data asli Pekon Margoyoso sebelum situs dipublikasikan.
 
-## Deploy gratis ke Cloudflare Pages
+## Deploy gratis ke Cloudflare Workers
 
-Situs ini sudah disetel sebagai static export (`output: "export"` di `next.config.ts`), hasil build ada di folder `out/`.
+Situs ini adalah static export (`output: "export"` di `next.config.ts`) dan sudah punya `wrangler.jsonc` yang menyajikan folder `out/` sebagai static assets Worker.
 
 1. Push kode ke repo GitHub.
-2. Buka dashboard Cloudflare → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, lalu pilih repo.
-3. Isi pengaturan build:
-   - Framework preset: `None`
+2. Buka dashboard Cloudflare → **Workers & Pages** → **Create application** → **Connect to Git**, lalu pilih repo.
+3. Isi pengaturan:
+   - Project name: `margoyoso` (samakan dengan `"name"` di `wrangler.jsonc`)
    - Build command: `npm run build`
-   - Build output directory: `out`
-4. Tambah environment variable `NEXT_PUBLIC_SITE_URL` berisi URL Pages Anda (misal `https://margoyoso.pages.dev`) agar link bagikan WhatsApp benar.
-5. Klik **Save and Deploy**. Situs tersedia di `https://<nama-proyek>.pages.dev`.
+   - Deploy command: `npx wrangler deploy`
+   - Preview builds: matikan
+4. Jika diminta API token, klik **Create new token** (beri nama bebas, misal `workers-build`), lalu **Deploy**.
+5. Setelah deploy selesai, situs tersedia di `https://margoyoso.<subdomain-akun>.workers.dev`. Buka URL itu, lalu di **Settings → Variables and Secrets** tambah `NEXT_PUBLIC_SITE_URL` berisi URL tersebut, dan redeploy agar link bagikan WhatsApp benar.
 
-Setiap push ke branch produksi akan otomatis di-build ulang. Karena situs statis, perubahan isi baru tampil setelah rebuild.
-# website-pekon-margoyoso
+Setiap push ke `main` akan otomatis di-build ulang. Karena situs statis, perubahan isi baru tampil setelah rebuild.
