@@ -1,4 +1,6 @@
+import { createClient } from "@sanity/client";
 import type { PortableTextBlock } from "@portabletext/types";
+import { cache } from "react";
 
 export interface Article {
   _id: string;
@@ -49,9 +51,39 @@ export const articles: Article[] = seeds.map(([slug, title, excerpt], i) => ({
   ],
 }));
 
-// Ganti isi dua fungsi ini dengan client.fetch (GROQ) saat Sanity siap
-export const getArticles = async () => articles;
-export const getArticle = async (slug: string) => articles.find((a) => a.slug.current === slug);
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production";
+const client = projectId
+  ? createClient({ projectId, dataset, apiVersion: "2025-01-01", useCdn: true })
+  : null;
+
+type SanityArticle = Omit<Article, "author" | "mainImage" | "body"> & {
+  author: { name?: string } | null;
+  mainImage: { asset?: { url?: string } | null; alt?: string } | null;
+  body: PortableTextBlock[] | null;
+};
+
+const query = `*[_type == "post"] | order(publishedAt desc) {
+  _id, title, slug, publishedAt, author->{name},
+  mainImage{asset->{url}, alt}, excerpt, body
+}`;
+
+// Tanpa NEXT_PUBLIC_SANITY_PROJECT_ID, situs memakai berita contoh di atas.
+export const getArticles = cache(async (): Promise<Article[]> => {
+  if (!client) return articles;
+  const docs = await client.fetch<SanityArticle[]>(query);
+  return docs.map((d) => ({
+    ...d,
+    author: { name: d.author?.name ?? "Admin Pekon" },
+    mainImage: {
+      asset: { url: d.mainImage?.asset?.url ?? "" },
+      alt: d.mainImage?.alt ?? d.title,
+    },
+    body: d.body ?? [],
+  }));
+});
+
+export const getArticle = async (slug: string) => (await getArticles()).find((a) => a.slug.current === slug);
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(iso));

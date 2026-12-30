@@ -27,7 +27,13 @@ npm run build
 npm start
 ```
 
-Opsional: set `NEXT_PUBLIC_SITE_URL` ke domain situs agar link bagikan WhatsApp di halaman berita benar. Default-nya `http://localhost:3000`.
+Environment variable opsional (bisa juga lewat `.env.local`):
+
+| Variabel | Fungsi |
+|---|---|
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Project ID Sanity; kalau kosong, berita memakai data contoh di `lib/news.ts` |
+| `NEXT_PUBLIC_SANITY_DATASET` | Dataset Sanity (default `production`) |
+| `NEXT_PUBLIC_SITE_URL` | URL situs untuk link bagikan WhatsApp (default `http://localhost:3000`) |
 
 ## Struktur folder
 
@@ -37,40 +43,42 @@ Opsional: set `NEXT_PUBLIC_SITE_URL` ke domain situs agar link bagikan WhatsApp 
 | `components/` | Komponen tampilan (profil, kartu berita, sorotan wisata) |
 | `lib/` | Data dan teks situs (`site.ts`, `news.ts`) |
 | `public/` | Gambar statis yang diakses lewat `/nama-file` |
+| `.github/workflows/deploy.yml` | Build dan deploy otomatis ke Cloudflare Pages |
 
 ## Cara mengubah isi website
 
-Semua isi masih hardcode di file proyek (belum ada CMS/Sanity). Edit file, simpan, dan dev server akan reload otomatis.
+Teks halaman diubah langsung di file proyek. Berita diambil dari Sanity saat `NEXT_PUBLIC_SANITY_PROJECT_ID` diset; tanpa itu berita memakai data contoh di `lib/news.ts`.
 
 | Yang diubah | File |
 |---|---|
 | Alamat, email, telepon, menu navigasi, link peta | `lib/site.ts` (`address`, `contact`, `nav`, `mapUrl`) |
 | Statistik profil: luas wilayah, penduduk, dusun, potensi utama | `lib/site.ts` (`stats`) |
 | Info wisata: lokasi, jam buka, tiket, fasilitas | `lib/site.ts` (`wisataInfo`) |
-| Judul, slug, tanggal, penulis, ringkasan, isi, dan gambar berita | `lib/news.ts` (`seeds`) |
 | Teks hero beranda dan judul bagian beranda | `app/page.tsx` |
 | Judul dan paragraf profil | `components/profile.tsx` |
 | Deskripsi wisata dan label foto wisata | `components/ui.tsx` (`Spotlight`) |
 | Judul tab browser dan deskripsi situs | `app/layout.tsx` (`metadata`) |
 
-### Menambah berita
+### Berita di Sanity
 
-Tambahkan satu baris di array `seeds` pada `lib/news.ts`:
+Query di `lib/news.ts` mengharapkan dokumen `_type == "post"` dengan field:
 
-```ts
-["slug-url-berita", "Judul Berita", "Ringkasan singkat berita."],
+```groq
+_id, title, slug, publishedAt, author->{name},
+mainImage{asset->{url}, alt}, excerpt, body
 ```
 
-- Elemen pertama jadi URL `/berita/slug-url-berita`.
-- Tanggal dan isi dibuat otomatis dari template di file yang sama.
-- Untuk isi khusus, ubah objek hasil `seeds.map(...)` atau ganti fungsi `getArticles`/`getArticle` (komentar di file menandai tempat integrasi Sanity).
+- `slug` berupa objek `{ current }`.
+- `author` berupa referensi dokumen dengan field `name`.
+- `mainImage` berupa gambar Sanity; `body` berupa Portable Text.
+- Kalau nama field di Sanity Studio berbeda, sesuaikan query di `lib/news.ts`.
 
 ### Mengganti gambar
 
 | Gambar | Cara |
 |---|---|
 | Foto hero beranda | Taruh file `hero.jpg` di `public/` |
-| Gambar berita | Isi `mainImage.asset.url` di `lib/news.ts` dengan URL gambar; kosongkan untuk placeholder |
+| Gambar berita | Dari field `mainImage` di Sanity; jika kosong tampil placeholder |
 | Foto wisata | Masih placeholder abu-abu di `components/ui.tsx` |
 
 ## Data contoh
@@ -79,9 +87,38 @@ Nilai seperti `000 ha`, `0.000 jiwa`, `(contoh)`, `email@contoh.desa.id`, dan `0
 
 ## Deploy gratis ke Cloudflare Pages
 
-Situs ini adalah static export (`output: "export"` di `next.config.ts`) dan sudah punya `wrangler.jsonc` untuk Cloudflare Pages dengan output `out/`. URL produksi: https://margoyoso.pages.dev
+Situs ini adalah static export (`output: "export"` di `next.config.ts`) dengan `wrangler.jsonc` untuk Cloudflare Pages. URL produksi: https://margoyoso.pages.dev
 
-Untuk deploy manual setelah mengubah isi:
+Deploy otomatis berjalan lewat GitHub Actions (`.github/workflows/deploy.yml`) saat push ke `main`, saat Sanity memanggil `repository_dispatch` (`sanity-publish`), atau manual lewat tab Actions.
+
+### Sekali saja: isi secret & variable GitHub
+
+Di repo GitHub → **Settings → Secrets and variables → Actions**:
+
+- Secret `CLOUDFLARE_API_TOKEN`: API token Cloudflare dengan izin **Account → Cloudflare Pages → Edit**.
+- Secret `CLOUDFLARE_ACCOUNT_ID`: Account ID Cloudflare (`c9a095c633e78806c3f248fa668d2504`).
+- Variable `SANITY_PROJECT_ID`: project ID Sanity.
+- Variable `SANITY_DATASET`: dataset Sanity (default `production`).
+- Variable `SITE_URL`: `https://margoyoso.pages.dev` (opsional).
+
+### Webhook Sanity ke GitHub
+
+Di Sanity Manage → project → API → Webhooks, buat webhook:
+
+- URL: `https://api.github.com/repos/hasanramadhan-forafk/website-pekon-margoyoso/dispatches`
+- Dataset: sesuai `SANITY_DATASET`
+- Trigger: Create, Update, Delete
+- Filter: `_type == "post"`
+- Metode: POST
+- HTTP headers:
+  - `Authorization: Bearer <GitHub token>`
+  - `Accept: application/vnd.github+json`
+  - `Content-Type: application/json`
+- Projection: `{"event_type": "sanity-publish"}`
+
+Token GitHub yang dipakai di header harus punya izin menulis repo (fine-grained: Contents Read and write, atau classic: scope `repo`). Setelah publish berita di Sanity, GitHub Actions build ulang dan deploy dalam sekitar 1–2 menit.
+
+### Deploy manual (tanpa GitHub Actions)
 
 ```bash
 npm run build
@@ -90,4 +127,4 @@ npx wrangler pages deploy out --project-name=margoyoso --branch main
 
 Login pertama kali: `npx wrangler login`.
 
-Karena situs statis, perubahan isi baru tampil setelah build dan deploy ulang. Auto-deploy dari GitHub bisa ditambahkan lewat GitHub Actions dengan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`.
+Karena situs statis, perubahan tampil setelah build dan deploy selesai.
