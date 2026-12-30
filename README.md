@@ -73,6 +73,20 @@ mainImage{asset->{url}, alt}, excerpt, body
 - `mainImage` berupa gambar Sanity; `body` berupa Portable Text.
 - Kalau nama field di Sanity Studio berbeda, sesuaikan query di `lib/news.ts`.
 
+### Mengelola berita di Sanity Studio
+
+Studio ada di folder `studio/` (project ID `jvuplvdz`, dataset `production`).
+
+```bash
+cd studio
+npm install
+npm run dev
+```
+
+Buka http://localhost:3333, login dengan akun Sanity, buat **Penulis** lalu **Berita**, klik **Publish**. Setelah `SANITY_PROJECT_ID` diisi di GitHub Variables (dan secret Cloudflare lengkap), publish juga memicu rebuild situs lewat webhook Sanity ke GitHub Actions.
+
+Untuk menaruh Studio online: di folder `studio/` jalankan `npm run deploy`, pilih hostname (gratis di `<hostname>.sanity.studio`).
+
 ### Mengganti gambar
 
 | Gambar | Cara |
