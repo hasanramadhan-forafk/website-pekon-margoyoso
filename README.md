@@ -1,17 +1,58 @@
 # Website Pekon Margoyoso
 
-Situs profil resmi Pekon Margoyoso, Kecamatan Sumberejo, Kabupaten Tanggamus, Lampung. Dibangun dengan Next.js 15, React 19, dan Tailwind CSS 4.
+Situs profil resmi Pekon Margoyoso, Kecamatan Sumberejo, Kabupaten Tanggamus, Lampung. Dibangun dengan Next.js 15, React 19, Tailwind CSS 4, Sanity (CMS berita), dan di-deploy gratis ke Cloudflare Pages.
 
-## Menjalankan website
+- Situs produksi: https://margoyoso.pages.dev
+- Sanity project: `jvuplvdz`, dataset `production`
+- Studio: folder `studio/` di repo ini
 
-Syarat: Node.js 18.18 atau lebih baru, dan npm.
+## 1. Kebutuhan di PC masing-masing
+
+Install dulu:
+
+| Kebutuhan | Keterangan |
+|---|---|
+| **Node.js 22 LTS** (minimal 18.18) | https://nodejs.org |
+| **npm** | Sudah termasuk saat install Node.js |
+| **Git** | https://git-scm.com |
+| Editor kode (opsional) | VS Code / sejenisnya |
+
+Cek di terminal:
 
 ```bash
+node -v
+npm -v
+git --version
+```
+
+Akun yang dibutuhkan:
+- **Untuk mengedit teks/gambar situs:** cukup clone repo (tidak perlu akun khusus).
+- **Untuk menulis berita di Sanity:** akun Sanity yang sudah diundang ke project (lihat bagian [Orang lain menulis berita](#6-orang-lain-menulis-berita)).
+- **Untuk deploy dari nol / ganti secret:** akun GitHub dan Cloudflare pemilik repo.
+
+## 2. Menjalankan website di PC baru
+
+```bash
+git clone https://github.com/hasanramadhan-forafk/website-pekon-margoyoso.git
+cd website-pekon-margoyoso
 npm install
+```
+
+Buat file `.env.local` di root proyek:
+
+```env
+NEXT_PUBLIC_SANITY_PROJECT_ID=jvuplvdz
+NEXT_PUBLIC_SANITY_DATASET=production
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Jalankan:
+
+```bash
 npm run dev
 ```
 
-Buka http://localhost:3000 di browser.
+Buka http://localhost:3000.
 
 | Halaman | URL |
 |---|---|
@@ -20,34 +61,42 @@ Buka http://localhost:3000 di browser.
 | Wisata | `/wisata` |
 | Berita | `/berita` |
 
-Untuk mode produksi:
+Catatan:
+- Tanpa `NEXT_PUBLIC_SANITY_PROJECT_ID`, berita memakai 8 data contoh dari `lib/news.ts`.
+- Untuk build seperti produksi (static export ke folder `out/`): `npm run build`.
+- `NEXT_PUBLIC_SITE_URL` dipakai untuk link bagikan WhatsApp; di produksi diisi `https://margoyoso.pages.dev` lewat GitHub Variables.
+
+## 3. Menjalankan Sanity Studio (untuk mengelola berita)
+
+Buka terminal kedua di folder proyek:
 
 ```bash
-npm run build
-npm start
+cd studio
+npm install
+npm run dev
 ```
 
-Environment variable opsional (bisa juga lewat `.env.local`):
+Buka http://localhost:3333, login dengan akun Sanity, lalu:
+1. Buat dokumen **Penulis** (`author`): isi nama.
+2. Buat dokumen **Berita** (`post`): judul, slug, tanggal terbit, penulis, gambar utama + alt, ringkasan, isi.
+3. Klik **Publish**.
 
-| Variabel | Fungsi |
-|---|---|
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Project ID Sanity; kalau kosong, berita memakai data contoh di `lib/news.ts` |
-| `NEXT_PUBLIC_SANITY_DATASET` | Dataset Sanity (default `production`) |
-| `NEXT_PUBLIC_SITE_URL` | URL situs untuk link bagikan WhatsApp (default `http://localhost:3000`) |
+Perubahan di Studio baru tampil di situs setelah situs di-build ulang. Publish di Sanity memicu webhook → GitHub Actions → deploy Cloudflare dalam ±1–2 menit.
 
-## Struktur folder
+Untuk menaruh Studio online (bisa diakses penulis lain dari mana saja):
 
-| Folder/file | Isi |
-|---|---|
-| `app/` | Halaman dan layout Next.js |
-| `components/` | Komponen tampilan (profil, kartu berita, sorotan wisata) |
-| `lib/` | Data dan teks situs (`site.ts`, `news.ts`) |
-| `public/` | Gambar statis yang diakses lewat `/nama-file` |
-| `.github/workflows/deploy.yml` | Build dan deploy otomatis ke Cloudflare Pages |
+```bash
+cd studio
+npm run deploy
+```
 
-## Cara mengubah isi website
+Pilih hostname, misal `pekon-margoyoso` → https://pekon-margoyoso.sanity.studio.
 
-Teks halaman diubah langsung di file proyek. Berita diambil dari Sanity saat `NEXT_PUBLIC_SANITY_PROJECT_ID` diset; tanpa itu berita memakai data contoh di `lib/news.ts`.
+## 4. Cara mengubah isi website
+
+### Teks dan info statis
+
+Edit file, simpan, dan dev server reload otomatis.
 
 | Yang diubah | File |
 |---|---|
@@ -57,9 +106,14 @@ Teks halaman diubah langsung di file proyek. Berita diambil dari Sanity saat `NE
 | Teks hero beranda dan judul bagian beranda | `app/page.tsx` |
 | Judul dan paragraf profil | `components/profile.tsx` |
 | Deskripsi wisata dan label foto wisata | `components/ui.tsx` (`Spotlight`) |
-| Judul tab browser dan deskripsi situs | `app/layout.tsx` (`metadata`) |
+| Judul tab browser, deskripsi, keywords, Open Graph | `app/layout.tsx` |
+| Metadata tiap halaman | `app/profil/page.tsx`, `app/wisata/page.tsx`, `app/berita/page.tsx` |
+| Metadata artikel + JSON-LD berita | `app/berita/[slug]/page.tsx` |
+| Sitemap dan robots | `app/sitemap.ts`, `app/robots.ts` |
 
-### Berita di Sanity
+Data contoh yang masih perlu diganti dengan data asli: `000 ha`, `0.000 jiwa`, `0 dusun`, `(contoh)`, `email@contoh.desa.id`, `08xx-xxxx-xxxx`.
+
+### Berita (Sanity)
 
 Query di `lib/news.ts` mengharapkan dokumen `_type == "post"` dengan field:
 
@@ -69,96 +123,123 @@ mainImage{asset->{url}, alt}, excerpt, body
 ```
 
 - `slug` berupa objek `{ current }`.
-- `author` berupa referensi dokumen dengan field `name`.
-- `mainImage` berupa gambar Sanity; `body` berupa Portable Text.
-- Kalau nama field di Sanity Studio berbeda, sesuaikan query di `lib/news.ts`.
+- `author` referensi dokumen `author` dengan field `name`.
+- `mainImage` gambar Sanity; `body` Portable Text.
+- Schema Studio ada di `studio/schemaTypes/post.ts` dan `author.ts`.
 
-### Mengelola berita di Sanity Studio
-
-Studio ada di folder `studio/` (project ID `jvuplvdz`, dataset `production`).
-
-```bash
-cd studio
-npm install
-npm run dev
-```
-
-Buka http://localhost:3333, login dengan akun Sanity, buat **Penulis** lalu **Berita**, klik **Publish**. Setelah `SANITY_PROJECT_ID` diisi di GitHub Variables (dan secret Cloudflare lengkap), publish juga memicu rebuild situs lewat webhook Sanity ke GitHub Actions.
-
-Untuk menaruh Studio online: di folder `studio/` jalankan `npm run deploy`, pilih hostname (gratis di `<hostname>.sanity.studio`).
-
-### Orang lain menulis berita
-
-1. Minta orang tersebut punya akun Sanity sendiri (gratis), jangan bagikan akun Anda.
-2. Di https://sanity.io/manage → pilih project → **Members** → **Invite member**, masukkan emailnya, pilih role **Editor** (bisa membuat, mengedit, dan publish berita).
-3. Agar bisa menulis dari mana saja, deploy Studio online dari folder `studio/`: `npm run deploy`, lalu pilih hostname (misal `pekon-margoyoso` → `https://pekon-margoyoso.sanity.studio`). Bagikan URL itu ke penulis.
-4. Penulis login dengan akun Sanity masing-masing di URL Studio, buat **Berita**, lalu **Publish**.
-
-### Mengganti gambar
+### Gambar
 
 | Gambar | Cara |
 |---|---|
-| Foto hero beranda | Taruh file `hero.jpg` di `public/` |
-| Gambar berita | Dari field `mainImage` di Sanity; jika kosong tampil placeholder |
+| Foto hero beranda | Taruh file `hero.jpg` di `public/` (sekarang belum ada, jadi hero tanpa foto) |
+| Gambar berita | Upload lewat field **Gambar Utama** di Sanity Studio |
 | Foto wisata | Masih placeholder abu-abu di `components/ui.tsx` |
 
-## SEO dan Google Search Console
+Jangan hapus file verifikasi Google `public/google7b31bdc3998c93bf.html` dan `public/_redirects`; keduanya dipakai untuk verifikasi Google Search Console.
 
-Metadata SEO sudah terpasang: title, description, keywords, canonical, Open Graph, JSON-LD (`GovernmentOrganization` dan `NewsArticle`), `robots.txt`, dan `sitemap.xml` yang memuat semua halaman dan berita.
+## 5. Alur update otomatis
 
-Setelah deploy, daftarkan situs ke Google agar muncul di pencarian:
+```
+Publish di Sanity Studio
+  → webhook Sanity memanggil GitHub repository_dispatch (event sanity-publish)
+  → GitHub Actions build (npm run build) ambil berita terbaru dari Sanity
+  → deploy static export (out/) ke Cloudflare Pages
+  → https://margoyoso.pages.dev berubah dalam ±1–2 menit
+```
 
-1. Buka https://search.google.com/search-console → **Add property** → pilih **URL prefix** → isi `https://margoyoso.pages.dev/`.
-2. Verifikasi dengan mengunduh file HTML verifikasi Google, taruh di folder `public/`, lalu push ke GitHub (atau pakai meta tag verifikasi di `app/layout.tsx`).
-3. Di Search Console → **Sitemaps** → kirim `sitemap.xml`.
-4. Pakai **URL Inspection** → **Request Indexing** untuk halaman utama dan halaman berita.
+Perubahan kode (push ke branch `main`) juga otomatis build dan deploy lewat `.github/workflows/deploy.yml`.
 
-Indeks Google butuh beberapa hari sampai minggu dan posisi ranking tidak dijamin.
-
-## Data contoh
-
-Nilai seperti `000 ha`, `0.000 jiwa`, `(contoh)`, `email@contoh.desa.id`, dan `08xx-xxxx-xxxx` adalah placeholder. Ganti dengan data asli Pekon Margoyoso sebelum situs dipublikasikan.
-
-## Deploy gratis ke Cloudflare Pages
-
-Situs ini adalah static export (`output: "export"` di `next.config.ts`) dengan `wrangler.jsonc` untuk Cloudflare Pages. URL produksi: https://margoyoso.pages.dev
-
-Deploy otomatis berjalan lewat GitHub Actions (`.github/workflows/deploy.yml`) saat push ke `main`, saat Sanity memanggil `repository_dispatch` (`sanity-publish`), atau manual lewat tab Actions.
-
-### Sekali saja: isi secret & variable GitHub
-
-Di repo GitHub → **Settings → Secrets and variables → Actions**:
-
-- Secret `CLOUDFLARE_API_TOKEN`: API token Cloudflare dengan izin **Account → Cloudflare Pages → Edit**.
-- Secret `CLOUDFLARE_ACCOUNT_ID`: Account ID Cloudflare (`c9a095c633e78806c3f248fa668d2504`).
-- Variable `SANITY_PROJECT_ID`: project ID Sanity.
-- Variable `SANITY_DATASET`: dataset Sanity (default `production`).
-- Variable `SITE_URL`: `https://margoyoso.pages.dev` (opsional).
-
-### Webhook Sanity ke GitHub
-
-Di Sanity Manage → project → API → Webhooks, buat webhook:
-
-- URL: `https://api.github.com/repos/hasanramadhan-forafk/website-pekon-margoyoso/dispatches`
-- Dataset: sesuai `SANITY_DATASET`
-- Trigger: Create, Update, Delete
-- Filter: `_type == "post"`
-- Metode: POST
-- HTTP headers:
-  - `Authorization: Bearer <GitHub token>`
-  - `Accept: application/vnd.github+json`
-  - `Content-Type: application/json`
-- Projection: `{"event_type": "sanity-publish"}`
-
-Token GitHub yang dipakai di header harus punya izin menulis repo (fine-grained: Contents Read and write, atau classic: scope `repo`). Setelah publish berita di Sanity, GitHub Actions build ulang dan deploy dalam sekitar 1–2 menit.
-
-### Deploy manual (tanpa GitHub Actions)
+Kalau ingin memicu deploy manual: GitHub → tab **Actions** → **Deploy to Cloudflare Pages** → **Run workflow** (branch `main`). Atau dari PC dengan akses Cloudflare:
 
 ```bash
 npm run build
 npx wrangler pages deploy out --project-name=margoyoso --branch main
 ```
 
-Login pertama kali: `npx wrangler login`.
+## 6. Orang lain menulis berita
 
-Karena situs statis, perubahan tampil setelah build dan deploy selesai.
+1. Minta orang tersebut punya akun Sanity sendiri (gratis). Jangan bagikan akun Anda.
+2. Buka https://sanity.io/manage → project Pekon Margoyoso → **Members** → **Invite member**, masukkan emailnya, pilih role **Editor** (bisa membuat, mengedit, dan publish berita).
+3. Deploy Studio online (`cd studio && npm run deploy`) lalu bagikan URL `https://<hostname>.sanity.studio` ke penulis. Kalau belum di-deploy online, mereka harus menjalankan Studio lokal dari clone repo sendiri (`cd studio && npm install && npm run dev`).
+4. Penulis login dengan akun masing-masing, buat **Berita**, lalu **Publish**.
+
+## 7. Setup deploy dari nol (referensi)
+
+Sudah terpasang di repo ini; bagian ini untuk reproduksi atau perbaikan.
+
+### GitHub Secrets & Variables
+
+Repo GitHub → **Settings → Secrets and variables → Actions**:
+
+- Secret `CLOUDFLARE_API_TOKEN`: API token Cloudflare dengan izin **Account → Cloudflare Pages → Edit**.
+- Secret `CLOUDFLARE_ACCOUNT_ID`: Account ID Cloudflare (`c9a095c633e78806c3f248fa668d2504`).
+- Variable `SANITY_PROJECT_ID`: `jvuplvdz`
+- Variable `SANITY_DATASET`: `production`
+- Variable `SITE_URL`: `https://margoyoso.pages.dev`
+
+### Cloudflare Pages
+
+Project Pages `margoyoso`, output static export dari `next.config.ts` (`output: "export"`) ke folder `out/`. Jika project belum ada:
+
+```bash
+npx wrangler login
+npx wrangler pages project create margoyoso --production-branch main
+```
+
+### Webhook Sanity ke GitHub
+
+Di https://sanity.io/manage → project → **API** → **Webhooks**:
+
+- URL: `https://api.github.com/repos/hasanramadhan-forafk/website-pekon-margoyoso/dispatches`
+- Dataset: `production`
+- Trigger: Create, Update, Delete
+- Filter: `_type == "post"`
+- HTTP method: `POST`
+- HTTP headers:
+  - `Authorization: Bearer <GitHub token>`
+  - `Accept: application/vnd.github+json`
+  - `Content-Type: application/json`
+- Projection: `{"event_type": "sanity-publish"}`
+
+Token GitHub tersebut: fine-grained token untuk repo `website-pekon-margoyoso` dengan permission **Contents: Read and write** (atau classic token scope `repo`). Kalau token kedaluwarsa, perbarui header `Authorization`.
+
+## 8. SEO dan Google Search Console
+
+Sudah terpasang:
+- Title, description, keywords, canonical, Open Graph, Twitter card.
+- JSON-LD `GovernmentOrganization` dan `NewsArticle`.
+- `https://margoyoso.pages.dev/robots.txt` dan `https://margoyoso.pages.dev/sitemap.xml` (otomatis memuat berita terbaru dari Sanity).
+- Verifikasi Google Search Console lewat file di `public/`.
+
+Untuk mendaftarkan situs (atau cek status):
+1. https://search.google.com/search-console → property URL prefix `https://margoyoso.pages.dev/`.
+2. Verifikasi pakai file HTML yang sudah ada di `public/`.
+3. Menu **Sitemaps** → submit `https://margoyoso.pages.dev/sitemap.xml`.
+4. Menu **URL Inspection** → **Request Indexing** untuk halaman utama (cukup sekali; kuota harian Google terbatas).
+5. Cek **Indexing → Pages** setelah beberapa hari. Indeks butuh hari–minggu dan ranking tidak dijamin.
+
+## 9. Troubleshooting
+
+| Masalah | Solusi |
+|---|---|
+| `npm install` timeout / jaringan lambat | Ulangi `npm install --prefer-offline --fetch-timeout=600000 --fetch-retries=5` |
+| Port 3000/3333 sudah dipakai | Hentikan proses lain, atau `npm run dev -- -p 3001` (Next); Sanity ikut konfigurasi CLI |
+| Berita kosong padahal ada di Sanity | Pastikan `.env.local` berisi `NEXT_PUBLIC_SANITY_PROJECT_ID` dan berita sudah di-**Publish** (bukan draft) |
+| Berita masih data contoh | `NEXT_PUBLIC_SANITY_PROJECT_ID` belum diset / salah |
+| Deploy GitHub Actions gagal | Cek secret `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` dan log step yang merah |
+| Publish Sanity tidak memicu deploy | Cek webhook Sanity dan token GitHub di header `Authorization` (format `Bearer <token>`) |
+| Google Search Console "Quota Exceeded" | Tunggu besok; jangan klik Request Indexing berulang dalam sehari |
+
+## Struktur folder
+
+| Folder/file | Isi |
+|---|---|
+| `app/` | Halaman, layout, metadata, sitemap, robots |
+| `components/` | Komponen tampilan (profil, kartu berita, sorotan wisata) |
+| `lib/site.ts` | Data situs: alamat, kontak, nav, statistik, info wisata |
+| `lib/news.ts` | Query Sanity + fallback data contoh berita |
+| `public/` | File statis (foto hero, verifikasi Google, `_redirects`) |
+| `studio/` | Sanity Studio + schema `post` dan `author` |
+| `.github/workflows/deploy.yml` | Build dan deploy otomatis ke Cloudflare Pages |
+| `next.config.ts` | Static export (`output: "export"`) |
+| `wrangler.jsonc` | Konfigurasi Cloudflare Pages (`out/`) |
