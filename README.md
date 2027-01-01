@@ -207,7 +207,7 @@ Token GitHub tersebut: fine-grained token untuk repo `website-pekon-margoyoso` d
 
 Sudah terpasang:
 - Title, description, keywords, canonical, Open Graph, Twitter card.
-- JSON-LD `GovernmentOrganization` dan `NewsArticle`.
+- JSON-LD `GovernmentOrganization`, `TouristAttraction`, `NewsArticle`, dan `BreadcrumbList`.
 - `https://margoyoso.pages.dev/robots.txt` dan `https://margoyoso.pages.dev/sitemap.xml` (otomatis memuat berita terbaru dari Sanity).
 - Verifikasi Google Search Console lewat file di `public/`.
 

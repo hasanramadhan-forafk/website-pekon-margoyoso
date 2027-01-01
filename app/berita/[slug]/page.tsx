@@ -35,6 +35,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const others = (await getArticles()).filter((a) => a._id !== article._id).slice(0, 3);
   const url = `${siteUrl}/berita/${article.slug.current}`;
   const share = `https://wa.me/?text=${encodeURIComponent(`${article.title} ${url}`)}`;
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Beranda", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Berita", item: `${siteUrl}/berita` },
+      { "@type": "ListItem", position: 3, name: article.title, item: url },
+    ],
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -50,6 +59,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       <article className="mx-auto max-w-3xl px-5 py-12">
         <nav aria-label="Breadcrumb" className="text-sm">
           <Link href="/">Beranda</Link> / <Link href="/berita">Berita</Link> / <span aria-current="page">{article.title}</span>
